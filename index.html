@@ -395,7 +395,7 @@ dialog .image-note{display:block;color:var(--muted);font-size:12px}.budget-item 
     </div>
     <div class="bread-tools banana-tools" role="group" aria-label="选择计入餐单的香蕉">
       <strong>选用香蕉</strong>
-      <button type="button" class="btn active" data-banana="venice" aria-pressed="true">威尼斯 · 8 斤</button>
+      <button type="button" class="btn active" data-banana="venice" aria-pressed="true">云南高原香蕉 · 8 斤</button>
       <button type="button" class="btn" data-banana="banana" aria-pressed="false">普通 · 1 kg</button>
       <button type="button" class="btn" data-banana="simBanana" aria-pressed="false" hidden>模拟 · 1 kg</button>
       <small id="bananaCompare" aria-live="polite"></small>
@@ -445,7 +445,7 @@ const art = Object.fromEntries(Object.entries(JSON.parse(document.getElementById
 }));
 art.thick = art.toast; // Both entries use the same unbranded toast illustration.
 art.venice = art.simBanana = art.banana;
-galleryImageNames.venice = "云南高原威尼斯香蕉 · 示意";
+galleryImageNames.venice = "云南高原香蕉 · 示意";
 galleryImageNames.simBanana = "香蕉 · 模拟方案";
 function itemPicture(key, isFood) {
   return `<button type="button" class="thumb ${isFood ? "" : "supp"}" data-picture="${key}" aria-label="查看${galleryImageNames[key]}大图"><img src="${art[key]}" alt="${galleryImageNames[key]}"></button>`;
@@ -536,7 +536,7 @@ const BASE_ITEMS = {
     source: '按实拍辣味背标保守计（每100g：791kJ≈189.1kcal、蛋白28.6g、脂肪7.6g/饱和2.7g、碳水1.4g/糖0g、钠309mg；同店黑椒味蛋白29.5g、钠273mg，原味到货顺手核对背标）；常温4个月，零亚硝酸钠/磷酸盐/防腐剂。'
   },
   venice: {
-    name: "品鲜集 · 云南高原威尼斯香蕉", short: "威尼斯香蕉", isFood: true,
+    name: "云南高原香蕉", short: "云南高原香蕉", isFood: true,
     spec: "8 斤 / 约 26 根", unit: "根", unitNote: "带皮约 153.8 g/根", unitsPerPack: 26, price: 17,
     oddQty: 2, evenQty: 2, ...bananaNutrition(4000/26),
     source: '拼多多独立包装，净重 4 kg，按买家反馈的 26 根估算。果肉按带皮重量的 64% 计，每 100 g 果肉约 89 kcal、蛋白质 1.09 g、脂肪 0.33 g、碳水 22.84 g、纤维 2.6 g、钾 358 mg。使用普通生香蕉数据，未扣坏果。<a href="https://fdc.nal.usda.gov/food-details/173944/nutrients" target="_blank" rel="noopener">USDA↗</a>'
@@ -545,7 +545,7 @@ const BASE_ITEMS = {
     name: "普通香蕉（原方案）", short: "普通香蕉", isFood: true,
     spec: "约 1 kg / 份", unit: "根", unitNote: "带皮约 120 g/根", unitsPerPack: 1000 / 120, price: 6.99,
     oddQty: 0, evenQty: 0, ...bananaNutrition(120),
-    source: '原标价每公斤 ¥6.99，合用优惠券未拆分。每根估计果肉 76.8 g，营养与威尼斯香蕉采用相同的生香蕉数据。<a href="https://fdc.nal.usda.gov/food-details/173944/nutrients" target="_blank" rel="noopener">USDA↗</a>'
+    source: '原标价每公斤 ¥6.99，合用优惠券未拆分。每根估计果肉 76.8 g，营养与云南高原香蕉采用相同的生香蕉数据。<a href="https://fdc.nal.usda.gov/food-details/173944/nutrients" target="_blank" rel="noopener">USDA↗</a>'
   },
   multi: {
     name: "Kirkland 男士 18+ 多维（加版）", short: "Kirkland 男士多维", isFood: false,
@@ -883,10 +883,10 @@ function renderKPIs(odd, even) {
   const ratesFruit = ["venice","banana"].map(k=>unitPrice(state[k])*1000/state[k].gross);
   const sameCount = fruits30*(unitPrice(state.venice)-unitPrice(state.banana));
   document.getElementById("bananaCompare").textContent =
-    `每公斤威尼斯 ¥${fmt(ratesFruit[0],2)}，普通 ¥${fmt(ratesFruit[1],2)}。`
+    `每公斤云南高原香蕉 ¥${fmt(ratesFruit[0],2)}，普通 ¥${fmt(ratesFruit[1],2)}。`
     + (selectedBanana==="simBanana" ? "当前仅计模拟款。" : fruits30 ?
       `按每月 ${fmtQty(fruits30,"根")} 比价，`+(Math.abs(sameCount)<0.005 ? "两款花费相同。" :
-        (sameCount<0?"威尼斯":"普通香蕉")+"每月省 ¥"+fmt(Math.abs(sameCount),2)+"。") : "")
+        (sameCount<0?"云南高原香蕉":"普通香蕉")+"每月省 ¥"+fmt(Math.abs(sameCount),2)+"。") : "")
     + "每根大小不同，切换时同步换算果肉和营养。";
   for (const [view, field, flavor] of [["odd","oddQty","原味"],["even","evenQty","辣味"]]) {
     document.querySelector('[data-view="'+view+'"]').textContent =
