@@ -63,6 +63,7 @@
   .bread-tools small {color:var(--muted);font-size:13px;line-height:1.65;flex:1 1 310px}
   .bread-tools .btn:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
   #budgetTbody input:disabled {opacity:.55;cursor:default}
+  .banana-tools [hidden] {display:none}
   @media print {.bread-tools .btn:not(.active){display:none}}
   /* Presets bar */
   .presets {
@@ -187,7 +188,7 @@
   input.edit-num:focus { outline: 2px solid var(--primary); border-color: var(--primary); }
 
   /* Alerts & Details */
-  .callout-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  .callout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
   .callout { border-radius: 12px; padding: 13px 15px; font-size: 13px; border: 1px solid; }
   .callout h4 { font-size: 13.5px; margin-bottom: 5px; }
   .callout.warn { background: var(--danger-bg); border-color: #f3c6c1; color: #73231a; }
@@ -338,7 +339,7 @@ dialog .image-note{display:block;color:var(--muted);font-size:12px}.budget-item 
     <button class="btn active" data-preset="bulking">日常餐单</button>
     <button class="btn" data-preset="lite">小胃口 · 减少吐司</button>
     <button class="btn" data-preset="boost">加量 · 鸡蛋和花生酱</button>
-    <button class="btn" data-preset="future">极致省钱 · 精简补剂+国产蕉</button>
+    <button class="btn" data-preset="future">后期模拟 · 精简补剂与香蕉比价</button>
   </div>
 
   <!-- Top KPIs -->
@@ -371,6 +372,7 @@ dialog .image-note{display:block;color:var(--muted);font-size:12px}.budget-item 
     <div class="meter-grid" id="meterGrid"></div>
     <div class="callout-grid">
       <div class="callout good"><h4>吐司怎么分与补货</h4><div id="breadSplit"></div></div>
+      <div class="callout good"><h4>香蕉用量与补货</h4><div id="bananaPlan"></div></div>
       <div class="callout info"><h4>纤维来自哪里</h4><div id="fiberSplit"></div></div>
       <div class="callout warn"><h4>万年青用量与补货</h4><div id="greensPlan"></div></div>
     </div>
@@ -390,6 +392,13 @@ dialog .image-note{display:block;color:var(--muted);font-size:12px}.budget-item 
       <button type="button" class="btn active" data-bread="thick" aria-pressed="true">恬萝姑娘</button>
       <button type="button" class="btn" data-bread="toast" aria-pressed="false">桃李</button>
       <small id="breadCompare" aria-live="polite"></small>
+    </div>
+    <div class="bread-tools banana-tools" role="group" aria-label="选择计入餐单的香蕉">
+      <strong>选用香蕉</strong>
+      <button type="button" class="btn active" data-banana="venice" aria-pressed="true">威尼斯 · 8 斤</button>
+      <button type="button" class="btn" data-banana="banana" aria-pressed="false">普通 · 1 kg</button>
+      <button type="button" class="btn" data-banana="simBanana" aria-pressed="false" hidden>模拟 · 1 kg</button>
+      <small id="bananaCompare" aria-live="polite"></small>
     </div>
     <div class="table-wrap">
       <table>
@@ -422,7 +431,7 @@ dialog .image-note{display:block;color:var(--muted);font-size:12px}.budget-item 
   </section>
 
   <details class="credit"><summary>关于配图和份量</summary><p>餐食、食材及保健品图片均为生成的摆盘或形态示意。图中数量与容器大小仅作展示，用量请看每行数字。软胶囊、片剂的外观及粉末颜色以实物为准。</p></details><div class="footer-note">
-    合单核对：淘宝美达施（¥131.32）+ Kirkland 多维（¥132.58）= 实付 ¥263.90（进口税 ¥25.85 已计入实付，无重复累加）；香蕉按标价 ¥6.99/约 1 kg 核算（与老干妈合用 5 元券未拆分）。<br>
+    合单核对：淘宝美达施（¥131.32）+ Kirkland 多维（¥132.58）= 实付 ¥263.90（进口税 ¥25.85 已计入实付，无重复累加）。<br>
     原味猪腱暂按辣味背标估算。账本按 30 天消耗量摊算，整包采购的当月付款额会随库存而变化。
   </div>
 </div>
@@ -435,6 +444,9 @@ const art = Object.fromEntries(Object.entries(JSON.parse(document.getElementById
   return [name,URL.createObjectURL(new Blob([bytes],{type:"image/webp"}))];
 }));
 art.thick = art.toast; // Both entries use the same unbranded toast illustration.
+art.venice = art.simBanana = art.banana;
+galleryImageNames.venice = "云南高原威尼斯香蕉 · 示意";
+galleryImageNames.simBanana = "香蕉 · 模拟方案";
 function itemPicture(key, isFood) {
   return `<button type="button" class="thumb ${isFood ? "" : "supp"}" data-picture="${key}" aria-label="查看${galleryImageNames[key]}大图"><img src="${art[key]}" alt="${galleryImageNames[key]}"></button>`;
 }
@@ -450,7 +462,7 @@ function renderMealPictures(dayType,meals) {
     const hasShank=m.rows.some(r=>r.key==="porkshank");
     const img=kind==="lunch"?(hasShank?"pork_lunch":"vegetarian"):kind;
     const title={breakfast:"早餐",lunch:"午餐",dinner:"晚餐"}[kind];
-    const names={egg:"鸡蛋",greens:"万年青碎",banana:"香蕉",milk:"牛奶",porkshank:"猪腱",thick:state.thick.short,toast:state.toast.short,pb:"花生酱"};
+    const names={egg:"鸡蛋",greens:"万年青碎",milk:"牛奶",porkshank:"猪腱",thick:state.thick.short,toast:state.toast.short,pb:"花生酱"};
     const dish=m.rows.filter(r=>r.it.isFood).map(r=>names[r.key] || r.it.short).join("、") || "本餐未安排食品";
     const drink=kind==="dinner" && !m.rows.some(r=>r.key==="milk") ? " · 配温水" : "";
     return `<div class="plate" data-kind="${kind}"><button class="plate-photo" type="button" data-picture="${img}" aria-haspopup="dialog" aria-label="放大${title}总图"><img src="${art[img]}" alt="${title}摆盘示意"></button><a class="plate-caption" href="#${dayType}-${kind}" aria-label="查看${title}明细"><strong>${title}</strong><small>${dish}${drink}</small><span class="arrow" aria-hidden="true">↓</span></a></div>`;
@@ -464,13 +476,20 @@ document.addEventListener("click",e=>{
 });
 
 
+const THICK_GRAMS = 1500 / 22;
+const bananaNutrition = gross => {
+  const flesh = gross * 0.64;
+  const h = flesh / 100;
+  return {gross, flesh, kcal:89*h, p:1.09*h, f:0.33*h, c:22.84*h, fib:2.6*h, na:h, ca:5*h, k:358*h};
+};
 const BASE_ITEMS = {
   thick: {
     name: "恬萝姑娘厚切吐司（蛋奶原味）", short: "恬萝姑娘厚切吐司", isFood: true,
-    spec: "1500 g / 份", unit: "g", unitNote: "按净重计 · 每 100 g 钠 246 mg", unitsPerPack: 1500, price: 12.60,
-    oddQty: 343.75, evenQty: 343.75,
-    kcal: 1311 / 4.184 / 100, p: 0.097, f: 0.034, c: 0.600, fib: 0, na: 2.46, ca: 0, k: 0,
-    source: '拼多多 1500 g 装。按蛋奶原味背标，每 100 g 能量 1311 kJ、蛋白质 9.7 g、脂肪 3.4 g、碳水 60.0 g、钠 246 mg。糖、饱和脂肪、纤维、钾和钙未标，未计入。单片重量未知，按克分餐。未开封保质期 120 天，阴凉干燥避光保存，开封后立即食用。'
+    spec: "1500 g / 暂按 22 片", unit: "片", unitNote: "约 68.2 g/片", unitsPerPack: 22, price: 12.60,
+    oddQty: 5, evenQty: 5,
+    kcal: 1311 / 4.184 / 100 * THICK_GRAMS, p: 0.097 * THICK_GRAMS, f: 0.034 * THICK_GRAMS,
+    c: 0.600 * THICK_GRAMS, fib: 0, na: 2.46 * THICK_GRAMS, ca: 0, k: 0,
+    source: '拼多多 1500 g 装。按蛋奶原味背标，每 100 g 能量 1311 kJ、蛋白质 9.7 g、脂肪 3.4 g、碳水 60.0 g、钠 246 mg。糖、饱和脂肪、纤维、钾和钙未标，未计入。暂按每份 22 片均分，实际以到货片数为准。未开封保质期 120 天，阴凉干燥避光保存，开封后立即食用。'
   },
   toast: {
     name: "桃李大主食切片面包（实拍已核）", short: "桃李吐司", isFood: true,
@@ -516,12 +535,17 @@ const BASE_ITEMS = {
     kcal: 160.70, p: 24.31, f: 6.46, satFat: 2.30, c: 1.19, fib: 0, na: 262.65, ca: 10.2, k: 297.5,
     source: '按实拍辣味背标保守计（每100g：791kJ≈189.1kcal、蛋白28.6g、脂肪7.6g/饱和2.7g、碳水1.4g/糖0g、钠309mg；同店黑椒味蛋白29.5g、钠273mg，原味到货顺手核对背标）；常温4个月，零亚硝酸钠/磷酸盐/防腐剂。'
   },
+  venice: {
+    name: "品鲜集 · 云南高原威尼斯香蕉", short: "威尼斯香蕉", isFood: true,
+    spec: "8 斤 / 约 26 根", unit: "根", unitNote: "带皮约 153.8 g/根", unitsPerPack: 26, price: 17,
+    oddQty: 2, evenQty: 2, ...bananaNutrition(4000/26),
+    source: '拼多多独立包装，净重 4 kg，按买家反馈的 26 根估算。果肉按带皮重量的 64% 计，每 100 g 果肉约 89 kcal、蛋白质 1.09 g、脂肪 0.33 g、碳水 22.84 g、纤维 2.6 g、钾 358 mg。使用普通生香蕉数据，未扣坏果。<a href="https://fdc.nal.usda.gov/food-details/173944/nutrients" target="_blank" rel="noopener">USDA↗</a>'
+  },
   banana: {
-    name: "香蕉", short: "香蕉", isFood: true,
-    spec: "约 1000g / 份", unit: "根", unitNote: "带皮120g/果肉76.8g · 1kg 约 4.2 天吃完", unitsPerPack: 1000 / 120, price: 6.99,
-    oddQty: 2, evenQty: 2,
-    kcal: 68.35, p: 0.84, f: 0.25, c: 17.54, fib: 2.00, na: 0.8, ca: 3.8, k: 274.9,
-    source: 'USDA FDC 173944（89 kcal, C22.8g, 纤维2.6g, 钾358mg / 100g，去 36% 果皮）；按标价 ¥6.99 计。<a href="https://fdc.nal.usda.gov/food-details/173944/nutrients" target="_blank" rel="noopener">USDA↗</a>'
+    name: "普通香蕉（原方案）", short: "普通香蕉", isFood: true,
+    spec: "约 1 kg / 份", unit: "根", unitNote: "带皮约 120 g/根", unitsPerPack: 1000 / 120, price: 6.99,
+    oddQty: 0, evenQty: 0, ...bananaNutrition(120),
+    source: '原标价每公斤 ¥6.99，合用优惠券未拆分。每根估计果肉 76.8 g，营养与威尼斯香蕉采用相同的生香蕉数据。<a href="https://fdc.nal.usda.gov/food-details/173944/nutrients" target="_blank" rel="noopener">USDA↗</a>'
   },
   multi: {
     name: "Kirkland 男士 18+ 多维（加版）", short: "Kirkland 男士多维", isFood: false,
@@ -569,10 +593,10 @@ const KIRKLAND_25 = [
 let state = structuredClone(BASE_ITEMS);
 let selectedBread = "thick";
 const breadKeys = ["thick", "toast"];
-const breadGrams = (qty, key = selectedBread) => key === "toast" ? qty * 31.25 : qty;
+const breadGrams = (qty, key = selectedBread) => key === "toast" ? qty * 31.25 : qty * THICK_GRAMS;
 function defaultBreadQuantities(preset) {
   const slices = preset === "lite" ? 9 : 11;
-  return {thick:[slices*31.25,slices*31.25], toast:[slices,slices]};
+  return {thick:preset === "lite" ? [4,4] : [5,5], toast:[slices,slices]};
 }
 let breadPortions = defaultBreadQuantities("bulking");
 function useBread(key) {
@@ -586,7 +610,24 @@ function useBread(key) {
     el.setAttribute("aria-pressed",String(chosen));
   });
 }
-let currentView = "odd"; // 'odd' | 'even' | 'both'
+let selectedBanana = "venice";
+const fruitKeys = ["venice", "banana", "simBanana"];
+const defaultFruitQty = () => Object.fromEntries(fruitKeys.map(k=>[k,[2,2]]));
+let fruitPortions = defaultFruitQty();
+function useBanana(key) {
+  selectedBanana = key;
+  for (const k of fruitKeys) {
+    if (state[k]) [state[k].oddQty,state[k].evenQty] = k===key ? fruitPortions[k] : [0,0];
+  }
+  document.querySelectorAll("[data-banana]").forEach(el=>{
+    el.hidden = !state[el.dataset.banana];
+    const chosen = el.dataset.banana === key;
+    el.classList.toggle("active",chosen);
+    el.setAttribute("aria-pressed",String(chosen));
+  });
+}
+const isBackup = k => (breadKeys.includes(k) && k!==selectedBread) || (fruitKeys.includes(k) && k!==selectedBanana);
+let currentView = "odd";
 let activePreset = "bulking";
 
 function unitPrice(item) { return item.price / item.unitsPerPack; }
@@ -597,18 +638,14 @@ function buildMeals(dayType) {
   const milkTotal = q("milk");
   const pbTotal = q("pb");
   const metaTotal = q("meta");
-  const banTotal = q("banana");
+  const banTotal = q(selectedBanana);
   const shankTotal = q("porkshank");
   const greensTotal = q("greens");
 
-  // Keep the old serving weights. The new bread has no verified slice weight.
-  const byGram = selectedBread === "thick";
-  const lunchShare = activePreset === "lite" ? 4 / 9 : 5 / 11;
-  const lToast = byGram ? Math.round(toastTotal * lunchShare * 100) / 100
-                        : Math.min(7, Math.floor(toastTotal / 2));
-  const remToast = Math.max(0, toastTotal - lToast);
-  const dToast = byGram ? remToast : Math.min(7, remToast);
-  const bToast = byGram ? 0 : Math.max(0, remToast - dToast);
+  // Split whole slices between lunch and dinner, with the extra slice at dinner.
+  const lToast = Math.floor(toastTotal / 2);
+  const dToast = toastTotal - lToast;
+  const bToast = 0;
 
   // Distribute milk strictly as 早1 + 午1 when 2 boxes (lubricates breakfast & lifts breakfast protein to 21.6g; dinner pairs with warm water + multi!)
   const bMilk = milkTotal >= 1 ? 1 : 0;
@@ -633,10 +670,10 @@ function buildMeals(dayType) {
   const eggs = q("egg");
   const steamed = portion("egg", eggs);
   const vegetable = greensTotal > 0 ? "万年青碎称干重 " + fmtQty(greensTotal, "g") + "，按实物包装说明复水并熟制。若蒸蛋机支持蒸菜，可用独立蒸碗蒸至熟透，沥水后当餐吃完。未明确即食时勿仅泡软就吃" : "";
-  const fruit = portion("banana", bBan, "香蕉");
+  const fruit = portion(selectedBanana, bBan);
   const breakfastExtras = together(portion(selectedBread, bToast), portion("milk", bMilk, "牛奶"));
   const breakfastSupps = together(portion("fishoil", q("fishoil")), portion("lutein", q("lutein")));
-  const breakfastSolid = eggs * 46.64 + bBan * 76.8 + breadGrams(bToast);
+  const breakfastSolid = eggs * 46.64 + bBan * state[selectedBanana].flesh + breadGrams(bToast);
   const lunchSolid = shankTotal * 85 + breadGrams(lToast) + lPb;
   const dinnerSolid = breadGrams(dToast) + dPb;
   const solidBadge = grams => "固体食物约 " + fmt(grams, 0) + " g";
@@ -654,7 +691,7 @@ function buildMeals(dayType) {
         breakfastExtras && ("搭配 " + breakfastExtras), breakfastSupps && ("随餐安排 " + breakfastSupps)) ,
       entries: [
         {key:"egg", qty:eggs}, {key:"greens", qty:greensTotal},
-        {key:"banana", qty:bBan}, {key:selectedBread, qty:bToast}, {key:"milk", qty:bMilk},
+        {key:selectedBanana, qty:bBan}, {key:selectedBread, qty:bToast}, {key:"milk", qty:bMilk},
         {key:"fishoil", qty:q("fishoil")}, {key:"lutein", qty:q("lutein")}
       ]
     },
@@ -776,10 +813,10 @@ function renderDayColumn(dayType, showColHeader) {
             <li class="meal-item">
               <div class="food-id">${itemPicture(r.key,r.it.isFood)}<div>
                 <div class="item-main"><span class="item-qty-tag num">${fmtQty(r.qty, r.it.unit)}</span>${r.it.short}</div>
-                <div class="item-sub">${r.it.unitNote}${r.key === "toast" ? ` · 共 ${fmt(r.qty * 500 / 16, 0)}g` : r.key === "porkshank" ? ` · 共 ${fmt(r.qty * 85, 0)}g` : r.key === "egg" ? ` · 可食 ${fmt(r.qty * 46.64, 1)}g` : r.key === "milk" ? ` · 共 ${fmt(r.qty * 200, 0)}ml` : r.key === "banana" ? ` · 果肉约 ${fmt(r.qty * 76.8, 0)}g` : ""}</div>
+                <div class="item-sub">${r.it.unitNote}${breadKeys.includes(r.key) ? ` · 共约 ${fmt(breadGrams(r.qty,r.key), 1)} g` : r.key === "porkshank" ? ` · 共 ${fmt(r.qty * 85, 0)}g` : r.key === "egg" ? ` · 可食 ${fmt(r.qty * 46.64, 1)}g` : r.key === "milk" ? ` · 共 ${fmt(r.qty * 200, 0)}ml` : r.key === selectedBanana ? ` · 果肉约 ${fmt(r.qty * r.it.flesh, 1)} g` : ""}</div>
               </div>
               </div><div class="item-nutri">${renderEntryChips(r)}</div>
-              <div class="item-cost num">¥${fmt(r.cost, 2)}<small>${r.key === "thick" ? "¥"+fmt(unitPrice(r.it)*1000,2)+"/kg" : "¥"+fmt(unitPrice(r.it), r.it.unit === "g" ? 3 : 2)+"/"+r.it.unit}</small></div>
+              <div class="item-cost num">¥${fmt(r.cost, 2)}<small>¥${fmt(unitPrice(r.it),r.it.unit==="g"?3:2)}/${r.it.unit}</small></div>
             </li>
           `).join("")}
         </ul>
@@ -825,7 +862,7 @@ function renderKPIs(odd, even) {
   const breadSummary = currentView === "both" && breadSplit(odd) !== breadSplit(even)
     ? "单日 " + breadSplit(odd) + "。双日 " + breadSplit(even) + "。" : split + "。";
   const supply = selectedBread === "thick"
-    ? `每份 1,500 g。30 天用 ${fmtQty(total,"g")}，从零库存买 ${orders} 份需 ¥${fmt(orders*breadItem.price,2)}，余 ${fmtQty(orders*breadItem.unitsPerPack-total,"g")}。开封后请立即食用。`
+    ? `每份暂按 22 片。30 天吃 ${fmtQty(total,"片")}，约 ${fmt(breadGrams(total)/1000,2)} kg。从零库存买 ${orders} 份需 ¥${fmt(orders*breadItem.price,2)}，余 ${fmtQty(orders*breadItem.unitsPerPack-total,"片")}。`
     : `每袋 500 g 共 16 片，保质期 10 天。按当前用量，3 袋约吃 ${avgToast ? fmt(48/avgToast,1) : "—"} 天。购买时留意剩余保质期。`;
   document.getElementById("breadSplit").textContent = breadSummary + (avgToast ? supply : "");
   const rates = breadKeys.map(k=>unitPrice(state[k])*1000/breadGrams(1,k));
@@ -835,6 +872,22 @@ function renderKPIs(odd, even) {
   document.getElementById("breadCompare").textContent =
     "每公斤恬萝姑娘 ¥" + fmt(rates[0],2) + "，桃李 ¥" + fmt(rates[1],2)
     + "。"+ (total ? "按当前克重，"+saving+"。" : "")+"只计选中款，两款价格均可在下表修改。";
+  const fruit = state[selectedBanana];
+  const fruits30 = (fruit.oddQty + fruit.evenQty)*15;
+  const packs = Math.ceil(fruits30/fruit.unitsPerPack);
+  const unit = selectedBanana==="venice" ? "箱" : "份";
+  const left = packs*fruit.unitsPerPack-fruits30;
+  document.getElementById("bananaPlan").textContent = fruits30
+    ? `${fruit.short}每${unit}约吃 ${fmt(fruit.unitsPerPack*30/fruits30,1)} 天。30 天吃 ${fmtQty(fruits30,"根")}，摊销 ¥${fmt(fruits30*unitPrice(fruit),2)}。从零库存分次买 ${packs} ${unit}需 ¥${fmt(packs*fruit.price,2)}，预计余 ${fmt(left,Number.isInteger(left)?0:1)} 根。未扣坏果。`
+    : "本月未安排香蕉。";
+  const ratesFruit = ["venice","banana"].map(k=>unitPrice(state[k])*1000/state[k].gross);
+  const sameCount = fruits30*(unitPrice(state.venice)-unitPrice(state.banana));
+  document.getElementById("bananaCompare").textContent =
+    `每公斤威尼斯 ¥${fmt(ratesFruit[0],2)}，普通 ¥${fmt(ratesFruit[1],2)}。`
+    + (selectedBanana==="simBanana" ? "当前仅计模拟款。" : fruits30 ?
+      `按每月 ${fmtQty(fruits30,"根")} 比价，`+(Math.abs(sameCount)<0.005 ? "两款花费相同。" :
+        (sameCount<0?"威尼斯":"普通香蕉")+"每月省 ¥"+fmt(Math.abs(sameCount),2)+"。") : "")
+    + "每根大小不同，切换时同步换算果肉和营养。";
   for (const [view, field, flavor] of [["odd","oddQty","原味"],["even","evenQty","辣味"]]) {
     document.querySelector('[data-view="'+view+'"]').textContent =
       (view === "odd" ? "单日" : "双日") + (state.porkshank[field] > 0 ? " · " + flavor + "猪腱" : "");
@@ -908,7 +961,7 @@ function renderMeters(odd, even) {
     meter("脂肪", fmt(d.f,1)+" g", fPct,100,"约占总能量的 "+fmt(fPct,1)+"%。"),
     meter("碳水化合物", fmt(d.c,1)+" g", cPct,100,"约占总能量的 "+fmt(cPct,1)+"%。"),
     meter("钙", fmt(d.ca,0)+" mg",d.ca,1000,"牛奶贡献 "+fmt(from("milk","ca"),0)+" mg，多维贡献 "+fmt(from("multi","ca"),0)+" mg。吐司与万年青未标示的钙未计入。"),
-    meter("钾 · 已知部分", fmt(d.k,0)+" mg",d.k,3500,"香蕉贡献 "+fmt(from("banana","k"),0)+" mg，牛奶贡献 "+fmt(from("milk","k"),0)+" mg。吐司与万年青的钾未标示，实际总量未知。"),
+    meter("钾 · 已知部分", fmt(d.k,0)+" mg",d.k,3500,"香蕉贡献 "+fmt(from(selectedBanana,"k"),0)+" mg，牛奶贡献 "+fmt(from("milk","k"),0)+" mg。吐司与万年青的钾未标示，实际总量未知。"),
     meter("膳食纤维 · 已知部分",fmt(d.fib,1)+" g",d.fib,25,
       "已知部分合计 "+fmt(d.fib,1)+" g。吐司与万年青均未标示膳食纤维，无法据此计算确切缺口。", d.fib>=25 ? green : neutral),
     meter("钠", fmt(d.na,0)+" mg",d.na,2000,sodiumNote,d.na>=2000 ? amber : green)
@@ -941,11 +994,11 @@ function renderBudgetTable() {
 
     return `
       <tr>
-        <td><div class="budget-item">${itemPicture(k,it.isFood)}<strong>${it.name}${breadKeys.includes(k) && k !== selectedBread ? " · 备用" : ""}</strong></div></td>
+        <td><div class="budget-item">${itemPicture(k,it.isFood)}<strong>${it.name}${isBackup(k) ? " · 备用" : ""}</strong></div></td>
         <td style="white-space:nowrap;">${it.spec}</td>
         <td class="right"><input class="edit-num num" type="number" step="0.01" min="0" data-key="${k}" data-field="price" value="${it.price.toFixed(2)}"></td>
-        <td class="right"><input class="edit-num num" type="number" step="${k==='thick'?0.01:k==='pb'?5:1}" ${breadKeys.includes(k) && k!==selectedBread ? 'disabled' : ''} min="0" data-key="${k}" data-field="oddQty" value="${it.oddQty}"> <span style="font-size:11px;color:var(--muted)">${it.unit}</span></td>
-        <td class="right"><input class="edit-num num" type="number" step="${k==='thick'?0.01:k==='pb'?5:1}" ${breadKeys.includes(k) && k!==selectedBread ? 'disabled' : ''} min="0" data-key="${k}" data-field="evenQty" value="${it.evenQty}"> <span style="font-size:11px;color:var(--muted)">${it.unit}</span></td>
+        <td class="right"><input class="edit-num num" type="number" step="${k==='pb'?5:1}" ${isBackup(k) ? 'disabled' : ''} min="0" data-key="${k}" data-field="oddQty" value="${it.oddQty}"> <span style="font-size:11px;color:var(--muted)">${it.unit}</span></td>
+        <td class="right"><input class="edit-num num" type="number" step="${k==='pb'?5:1}" ${isBackup(k) ? 'disabled' : ''} min="0" data-key="${k}" data-field="evenQty" value="${it.evenQty}"> <span style="font-size:11px;color:var(--muted)">${it.unit}</span></td>
         <td class="right num">${fmtQty(qty30,it.unit)}</td>
         <td class="right num">${fmt(packs30, 2)}</td>
         <td class="right num">${Number.isFinite(daysPerPack) ? fmt(daysPerPack, 1) + " 天" : "—"}</td>
@@ -985,9 +1038,10 @@ function renderAll() {
 
 function applyPreset(name) {
   activePreset = name;
-  const prices = breadKeys.map(k=>state[k].price);
+  const realChoices = [...breadKeys,"venice","banana"];
+  const prices = realChoices.map(k=>state[k].price);
   state = structuredClone(BASE_ITEMS);
-  breadKeys.forEach((k,i)=>state[k].price=prices[i]);
+  realChoices.forEach((k,i)=>state[k].price=prices[i]);
   breadPortions = defaultBreadQuantities(name);
   useBread(selectedBread);
   if (name === "boost") {
@@ -1009,10 +1063,11 @@ function applyPreset(name) {
     state.meta.unitsPerPack = 100;
     state.meta.price = 30.00;
     state.meta.source = "食品级纯洋车前子壳粉参考价 ¥30/500g（约100次），保留纤维补充且月省 ¥25。";
-    state.banana.name = "国产香蕉（后期平替模拟）";
-    state.banana.short = "国产香蕉（模拟）";
-    state.banana.price = 4.50;
+    state.simBanana = {...BASE_ITEMS.banana, name:"国产香蕉（后期模拟）", short:"国产香蕉（模拟）",
+      price:4.50, source:"后期比价假设，非实付价。按普通香蕉每根带皮 120 g、果肉 76.8 g 估算。"};
   }
+  fruitPortions = defaultFruitQty();
+  useBanana(name==="future" ? "simBanana" : selectedBanana==="simBanana" ? "venice" : selectedBanana);
   document.querySelectorAll(".presets .btn").forEach(b => b.classList.toggle("active", b.dataset.preset === name));
   renderAll();
 }
@@ -1038,7 +1093,14 @@ document.querySelector(".bread-tools").addEventListener("click", e=>{
   useBread(btn.dataset.bread);
   renderAll();
 });
+document.querySelector(".banana-tools").addEventListener("click", e=>{
+  const btn = e.target.closest("[data-banana]");
+  if (!btn || btn.dataset.banana===selectedBanana) return;
+  useBanana(btn.dataset.banana);
+  renderAll();
+});
 document.getElementById("resetBtn").addEventListener("click", () => {
+  selectedBanana = "venice";
   selectedBread = "thick";
   state = structuredClone(BASE_ITEMS);
   applyPreset("bulking");
@@ -1053,6 +1115,9 @@ document.getElementById("budgetTbody").addEventListener("input", e => {
   state[key][field] = val;
   if (key === selectedBread && field !== "price") {
     breadPortions[key] = [state[key].oddQty, state[key].evenQty];
+  }
+  if (key === selectedBanana && field !== "price") {
+    fruitPortions[key] = [state[key].oddQty, state[key].evenQty];
   }
   document.querySelectorAll("[data-preset]").forEach(b=>b.classList.remove("active"));
   // Re-render KPIs, meals, meters, and row outputs without losing focus on active input
