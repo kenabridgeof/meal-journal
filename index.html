@@ -485,11 +485,11 @@ const bananaNutrition = gross => {
 const BASE_ITEMS = {
   thick: {
     name: "恬萝姑娘厚切吐司（蛋奶原味）", short: "恬萝姑娘厚切吐司", isFood: true,
-    spec: "1500 g / 暂按 22 片", unit: "片", unitNote: "约 68.2 g/片", unitsPerPack: 22, price: 12.60,
+    spec: "1500 g / 22 片（实数已核）", unit: "片", unitNote: "约 68.2 g/片", unitsPerPack: 22, price: 12.60,
     oddQty: 5, evenQty: 5,
     kcal: 1311 / 4.184 / 100 * THICK_GRAMS, p: 0.097 * THICK_GRAMS, f: 0.034 * THICK_GRAMS,
     c: 0.600 * THICK_GRAMS, fib: 0, na: 2.46 * THICK_GRAMS, ca: 0, k: 0,
-    source: '拼多多 1500 g 装。按蛋奶原味背标，每 100 g 能量 1311 kJ、蛋白质 9.7 g、脂肪 3.4 g、碳水 60.0 g、钠 246 mg。糖、饱和脂肪、纤维、钾和钙未标，未计入。暂按每份 22 片均分，实际以到货片数为准。未开封保质期 120 天，阴凉干燥避光保存，开封后立即食用。'
+    source: '拼多多 1500 g 装。按蛋奶原味背标，每 100 g 能量 1311 kJ、蛋白质 9.7 g、脂肪 3.4 g、碳水 60.0 g、钠 246 mg。糖、饱和脂肪、纤维、钾和钙未标，未计入。已按到货实数 22 片均分（约 68.2 g/片）。未开封保质期 120 天，阴凉干燥避光保存，开封后立即食用。'
   },
   toast: {
     name: "桃李大主食切片面包（实拍已核）", short: "桃李吐司", isFood: true,
@@ -862,7 +862,7 @@ function renderKPIs(odd, even) {
   const breadSummary = currentView === "both" && breadSplit(odd) !== breadSplit(even)
     ? "单日 " + breadSplit(odd) + "。双日 " + breadSplit(even) + "。" : split + "。";
   const supply = selectedBread === "thick"
-    ? `每份暂按 22 片。30 天吃 ${fmtQty(total,"片")}，约 ${fmt(breadGrams(total)/1000,2)} kg。从零库存买 ${orders} 份需 ¥${fmt(orders*breadItem.price,2)}，余 ${fmtQty(orders*breadItem.unitsPerPack-total,"片")}。`
+    ? `每份实数 22 片。30 天吃 ${fmtQty(total,"片")}，约 ${fmt(breadGrams(total)/1000,2)} kg。从零库存买 ${orders} 份需 ¥${fmt(orders*breadItem.price,2)}，余 ${fmtQty(orders*breadItem.unitsPerPack-total,"片")}。`
     : `每袋 500 g 共 16 片，保质期 10 天。按当前用量，3 袋约吃 ${avgToast ? fmt(48/avgToast,1) : "—"} 天。购买时留意剩余保质期。`;
   document.getElementById("breadSplit").textContent = breadSummary + (avgToast ? supply : "");
   const rates = breadKeys.map(k=>unitPrice(state[k])*1000/breadGrams(1,k));
