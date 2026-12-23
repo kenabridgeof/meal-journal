@@ -516,7 +516,7 @@ const BASE_ITEMS = {
   kale: {
     name: "芍福堂羽衣甘蓝粉", short: "芍福堂羽衣甘蓝粉", isFood: true,
     spec: "480 g（240 g × 2 桶）", unit: "g", unitNote: "3 g / 袋", unitsPerPack: 480, price: 25.74,
-    oddQty: 15, evenQty: 15, sachetGrams: 3,
+    oddQty: 6, evenQty: 6, sachetGrams: 3,
     kcal: 1116 / 4.184 / 100, p: 0.202, f: 0.015, c: 0.178, fib: 0.518, na: 5.52, ca: 9.79, k: 13.65,
     vitC: 0.525, vitE: 0.0825, folate: 2.23, iron: 0.34,
     source: '两桶共 160 袋，每袋 3 g。按桶身营养表，每 100 g 含能量 1116 kJ、蛋白质 20.2 g、脂肪 1.5 g、碳水 17.8 g、膳食纤维 51.8 g、钠 552 mg、钾 1365 mg、钙 979 mg、铁 34 mg、维生素 C 52.5 mg、维生素 E 8.25 mg α-TE、叶酸 223 μg DFE。按干粉重量计算，未折算成鲜菜。'
@@ -642,7 +642,7 @@ function useBanana(key) {
 }
 let selectedVeg = "kale";
 const vegKeys = ["kale", "greens"];
-const defaultVegQty = () => ({kale:[15,15], greens:[32,32]});
+const defaultVegQty = () => ({kale:[BASE_ITEMS.kale.oddQty, BASE_ITEMS.kale.evenQty], greens:[32,32]});
 let vegPortions = defaultVegQty();
 function useVegetable(key) {
   selectedVeg = key;
@@ -704,11 +704,14 @@ function buildMeals(dayType) {
   const sentences = (...parts) => parts.filter(Boolean).join("。") + "。";
   const eggs = q("egg");
   const steamed = portion("egg", eggs);
+  const kaleMilk = selectedVeg === "kale" && greensTotal === 6 && bMilk === 1;
   const vegetable = !greensTotal ? "" : selectedVeg === "kale"
-    ? "芍福堂羽衣甘蓝粉 " + vegAmount(greensTotal) + "，按桶身说明冲调，现冲现喝"
+    ? "芍福堂羽衣甘蓝粉 " + vegAmount(greensTotal) + (kaleMilk
+      ? "，用早餐这盒 200 ml 牛奶分次搅匀，现冲现喝。用量和冲调方式以桶身说明为准"
+      : "，按桶身说明冲调，现冲现喝")
     : "万年青碎称干重 " + fmtQty(greensTotal, "g") + "，按实物包装说明复水并熟制。若蒸蛋机支持蒸菜，可用独立蒸碗蒸至熟透，沥水后当餐吃完。未明确即食时勿仅泡软就吃";
   const fruit = portion(selectedBanana, bBan);
-  const breakfastExtras = together(portion(selectedBread, bToast), portion("milk", bMilk, "牛奶"));
+  const breakfastExtras = together(portion(selectedBread, bToast), kaleMilk ? "" : portion("milk", bMilk, "牛奶"));
   const breakfastSupps = together(portion("fishoil", q("fishoil")), portion("lutein", q("lutein")));
   const breakfastSolid = eggs * 46.64 + bBan * state[selectedBanana].flesh + breadGrams(bToast);
   const lunchSolid = shankTotal * 85 + breadGrams(lToast) + lPb;
